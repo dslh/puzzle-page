@@ -95,11 +95,8 @@ export default function ChessMoves({ gridWidth, gridHeight, seed, config, showAn
     () => generateBoards(seed, count, { mode, piece, boardSize, blockers, stars }),
     [seed, count, mode, piece, boardSize, blockers, stars],
   );
-  const text = instruction(mode, piece);
-  const fontSize = Math.min(3.1, (layout.width - 6) / (text.length * 0.5));
 
-  return <svg className={styles.puzzle} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={text}>
-    <text x={layout.width / 2} y={5.5} textAnchor="middle" fontSize={fontSize}>{text}</text>
+  return <svg className={styles.puzzle} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={instruction(mode, piece)}>
     {boards.map((board, index) => <BoardView key={index} board={board} index={index}
       x0={layout.origins[index][0]} y0={layout.origins[index][1]} square={layout.square}
       example={workedExample && index === 0 && count > 1} showAnswers={showAnswers}

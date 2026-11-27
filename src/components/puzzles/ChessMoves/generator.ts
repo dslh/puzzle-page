@@ -169,11 +169,16 @@ export function generateBoards(seed: number, count: number, options: ChessMovesO
 }
 
 // Layout, in mm.
-export const HEADER = 8;
 const MARGIN = 2;
 const GAP = 4;
 export const CAPTION = 5;
 const MIN_SQUARE: Record<MovesMode, number> = { where: 9, collect: 11 };
+/**
+ * Where even one board can't have MIN_SQUARE squares (a strip three cells
+ * high), a row of boards may go down to this rather than leave one board
+ * alone in the strip.
+ */
+const STRIP_SQUARE = 7;
 /** Boards a puzzle takes whenever they fit. */
 const USUAL_BOARDS = 6;
 const MAX_BOARDS = 12;
@@ -193,15 +198,17 @@ type Grid = { cols: number; rows: number; square: number };
 /** The biggest squares for each number of boards that fits, in mm. */
 function gridsByCount(width: number, height: number, n: number, mode: MovesMode): Map<number, Grid> {
   const caption = mode === 'collect' ? CAPTION : 0;
+  const squareFor = (cols: number, rows: number) => Math.min(
+    (width - 2 * MARGIN - (cols - 1) * GAP) / (cols * n),
+    (height - 2 * MARGIN - rows * caption - (rows - 1) * GAP) / (rows * n),
+  );
+  const least = squareFor(1, 1) < MIN_SQUARE[mode] ? STRIP_SQUARE : MIN_SQUARE[mode];
   const byCount = new Map<number, Grid>();
   for (let cols = 1; cols <= MAX_BOARDS; cols++) {
     for (let rows = 1; cols * rows <= MAX_BOARDS; rows++) {
-      const square = Math.min(
-        (width - 2 * MARGIN - (cols - 1) * GAP) / (cols * n),
-        (height - HEADER - MARGIN - rows * caption - (rows - 1) * GAP) / (rows * n),
-      );
+      const square = squareFor(cols, rows);
       const count = cols * rows;
-      if (count > 1 && square < MIN_SQUARE[mode]) continue;
+      if (count > 1 && square < least) continue;
       if (square > (byCount.get(count)?.square ?? -Infinity)) byCount.set(count, { cols, rows, square });
     }
   }
@@ -234,7 +241,7 @@ export function movesLayout(gridWidth: number, gridHeight: number, n: number, mo
   const usedW = cols * side + (cols - 1) * GAP;
   const usedH = rows * (side + caption) + (rows - 1) * GAP;
   const left = (width - usedW) / 2;
-  const top = HEADER + (height - HEADER - MARGIN - usedH) / 2;
+  const top = (height - usedH) / 2;
   const origins: [number, number][] = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) origins.push([left + c * (side + GAP), top + r * (side + caption + GAP)]);

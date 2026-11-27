@@ -643,7 +643,7 @@ The puzzles in registry order:
 | Which Is the Same? | `whichisthesame` | 6×6 | both (min width 4) | level (easy / medium / hard / mixed), 3 / 4 / 5 choices, flipped |
 | Counting | `counting` | 4×3 | both | - |
 | Ordering | `ordering` | 4×3 | both | numbers / emoji |
-| Where Can It Go? | `chessmoves` | 6×6 | both (min 4×4) | dot the moves / collect stars, rook / bishop / queen / king / knight / mix, 4×4 / 5×5 / 6×6 board, pawns in the way, 1-4 stars, fewest moves shown, first-board example |
+| Where Can It Go? | `chessmoves` | 6×6 | both (min 4×3) | dot the moves / collect stars, rook / bishop / queen / king / knight / mix, 4×4 / 5×5 / 6×6 board, pawns in the way, 1-4 stars, fewest moves shown, first-board example |
 | Chess Puzzle | `chess` | 5×5 | fixed | difficulty, mate / capture |
 | Puzzle Maze | `puzzlemaze` | 4×4 | both (max 8×10) | emoji mode |
 | Handwriting | `handwriting` | 6×4 | both | trace / copy / missing, case, custom words |
@@ -732,8 +732,11 @@ Sixteen of these carry notes worth reading before editing them:
   max(2, stars) and stars + 3 moves. Each board has its own seed, so bigger
   puzzles add boards and keep the first ones. `movesLayout` takes the most
   boards up to six, then up to twelve only where they cover 5% more of the
-  puzzle, so a size can swap many small boards for fewer big ones. The pawn
-  is left out on purpose. Piece art is the Chess puzzle's.
+  puzzle, so a size can swap many small boards for fewer big ones. Where
+  even one board falls short of the minimum square (a 3-high strip), boards
+  may go down to 7mm squares, so a full-width strip takes four. There is no
+  written instruction: the parent says what to do. The pawn is left out on
+  purpose. Piece art is the Chess puzzle's.
 - **Chess pieces and boards** (all three chess puzzles) - the pieces in
   `Chess/pieces/` were drawn for this app: one bold silhouette per piece, a
   2.8 graphite outline, a soft drop shadow, white or mid-grey (#535a66) fill

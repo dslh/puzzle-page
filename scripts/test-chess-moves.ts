@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ChessMoves from '../src/components/puzzles/ChessMoves';
-import { HEADER, PIECES, generateBoards, movesFrom, movesLayout, type BoardSize, type CollectBoard } from '../src/components/puzzles/ChessMoves/generator';
+import { PIECES, generateBoards, movesFrom, movesLayout, type BoardSize, type CollectBoard } from '../src/components/puzzles/ChessMoves/generator';
 
 const SIZES: BoardSize[] = [4, 5, 6];
 
@@ -56,15 +56,16 @@ test('bigger puzzles keep their first boards', () => {
 });
 
 test('layouts fit on the puzzle at every size', () => {
-  for (let w = 4; w <= 10; w++) for (let h = 4; h <= 14; h++) for (const n of SIZES) for (const mode of ['where', 'collect'] as const) {
+  for (let w = 4; w <= 10; w++) for (let h = 3; h <= 14; h++) for (const n of SIZES) for (const mode of ['where', 'collect'] as const) {
     const layout = movesLayout(w, h, n, mode, 19);
     assert.ok(layout.origins.length >= 1 && layout.origins.length <= 12);
     for (const [x, y] of layout.origins) {
-      assert.ok(x >= 0 && y >= HEADER - 1e-9 && x + n * layout.square <= layout.width + 1e-9 && y + n * layout.square <= layout.height + 1e-9, `${w}x${h} n${n} ${mode}`);
+      assert.ok(x >= 0 && y >= 0 && x + n * layout.square <= layout.width + 1e-9 && y + n * layout.square <= layout.height + 1e-9, `${w}x${h} n${n} ${mode}`);
     }
   }
   assert.equal(movesLayout(6, 6, 5, 'where', 19).origins.length, 4);
   assert.equal(movesLayout(8, 5, 5, 'collect', 19).origins.length, 2);
+  assert.equal(movesLayout(10, 3, 6, 'where', 19).origins.length, 4);
 });
 
 test('renders with and without answers', () => {

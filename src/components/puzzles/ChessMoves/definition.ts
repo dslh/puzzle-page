@@ -37,6 +37,6 @@ export const puzzleDefinition: PuzzleDefinition<ChessMovesConfig> = {
   resizable: {
     width: true, height: true,
     minWidth: 4, maxWidth: GRID_COLS,
-    minHeight: 4, maxHeight: GRID_ROWS,
+    minHeight: 3, maxHeight: GRID_ROWS,
   },
 };

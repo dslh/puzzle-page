@@ -6,7 +6,7 @@ const docs: PuzzleDoc<ChessMovesConfig> = {
   ages: <>Ages 4–7. No chess needed: you show them how one piece moves, then they try it.</>,
   time: <>5 to 10 minutes</>,
   needs: <>A pencil. A real chess piece helps.</>,
-  reading: <>Read the line at the top to them. Nothing else needs reading.</>,
+  reading: <>Nothing is written on the page but the moves line under each star board. You tell them what to do.</>,
   example: { seed: 12 },
   howItWorks: <>
     <p>This is how chess clubs start young children: one piece at a time, on a small board, long before a real game. Show them the piece’s move first, with a real piece if you have one.</p>
@@ -96,7 +96,7 @@ const docs: PuzzleDoc<ChessMovesConfig> = {
       ],
     },
   },
-  size: <p>The page fits as many boards as it can, up to six, with squares big enough to draw in. A tall or wide puzzle can take up to twelve, where that leaves less of the page blank. Bigger puzzles keep the boards already there. A small puzzle holds one large board.</p>,
+  size: <p>The page fits as many boards as it can, up to six, with squares big enough to draw in. A tall or wide puzzle can take up to twelve, where that leaves less of the page blank. Bigger puzzles keep the boards already there. A small puzzle holds one large board. A strip three squares high takes a row of smaller boards.</p>,
   easier: [
     'Stay with the rook until it is easy, then try one new piece at a time.',
     'Use 4×4 boards.',
