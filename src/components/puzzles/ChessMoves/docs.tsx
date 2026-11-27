@@ -96,7 +96,7 @@ const docs: PuzzleDoc<ChessMovesConfig> = {
       ],
     },
   },
-  size: <p>The page fits as many boards as it can, up to six, with squares big enough to draw in. Bigger puzzles add boards and keep the ones already there. A small puzzle holds one large board.</p>,
+  size: <p>The page fits as many boards as it can, up to six, with squares big enough to draw in. A tall or wide puzzle can take up to twelve, where that leaves less of the page blank. Bigger puzzles keep the boards already there. A small puzzle holds one large board.</p>,
   easier: [
     'Stay with the rook until it is easy, then try one new piece at a time.',
     'Use 4×4 boards.',

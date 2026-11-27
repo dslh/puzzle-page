@@ -730,8 +730,10 @@ Sixteen of these carry notes worth reading before editing them:
   them (the knight jumps them). A star counts only when the piece lands on
   it; routes are a BFS over (square, stars landed on), kept to between
   max(2, stars) and stars + 3 moves. Each board has its own seed, so bigger
-  puzzles add boards and keep the first ones. The pawn is left out on
-  purpose. Piece art is the Chess puzzle's.
+  puzzles add boards and keep the first ones. `movesLayout` takes the most
+  boards up to six, then up to twelve only where they cover 5% more of the
+  puzzle, so a size can swap many small boards for fewer big ones. The pawn
+  is left out on purpose. Piece art is the Chess puzzle's.
 - **Chess pieces and boards** (all three chess puzzles) - the pieces in
   `Chess/pieces/` were drawn for this app: one bold silhouette per piece, a
   2.8 graphite outline, a soft drop shadow, white or mid-grey (#535a66) fill

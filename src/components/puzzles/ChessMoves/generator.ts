@@ -169,12 +169,14 @@ export function generateBoards(seed: number, count: number, options: ChessMovesO
 }
 
 // Layout, in mm.
-export const HEADER = 9;
-const MARGIN = 3;
-const GAP = 5;
+export const HEADER = 8;
+const MARGIN = 2;
+const GAP = 4;
 export const CAPTION = 5;
 const MIN_SQUARE: Record<MovesMode, number> = { where: 9, collect: 11 };
-const MAX_BOARDS = 6;
+/** Boards a puzzle takes whenever they fit. */
+const USUAL_BOARDS = 6;
+const MAX_BOARDS = 12;
 
 export interface MovesLayout {
   width: number;
@@ -186,24 +188,48 @@ export interface MovesLayout {
   origins: [number, number][];
 }
 
-/** As many boards as fit with squares big enough to draw in, then the biggest squares. */
+type Grid = { cols: number; rows: number; square: number };
+
+/** The biggest squares for each number of boards that fits, in mm. */
+function gridsByCount(width: number, height: number, n: number, mode: MovesMode): Map<number, Grid> {
+  const caption = mode === 'collect' ? CAPTION : 0;
+  const byCount = new Map<number, Grid>();
+  for (let cols = 1; cols <= MAX_BOARDS; cols++) {
+    for (let rows = 1; cols * rows <= MAX_BOARDS; rows++) {
+      const square = Math.min(
+        (width - 2 * MARGIN - (cols - 1) * GAP) / (cols * n),
+        (height - HEADER - MARGIN - rows * caption - (rows - 1) * GAP) / (rows * n),
+      );
+      const count = cols * rows;
+      if (count > 1 && square < MIN_SQUARE[mode]) continue;
+      if (square > (byCount.get(count)?.square ?? -Infinity)) byCount.set(count, { cols, rows, square });
+    }
+  }
+  return byCount;
+}
+
+/**
+ * As many boards as fit, up to six, with squares big enough to draw in. Past
+ * six, more boards only where they fill the page better: six boards with a
+ * strip of white under them become eight or nine. So growing a puzzle can
+ * now and then swap many small boards for fewer, bigger ones.
+ */
+function chooseGrid(width: number, height: number, n: number, mode: MovesMode): Grid {
+  const byCount = gridsByCount(width, height, n, mode);
+  const counts = [...byCount.keys()].sort((a, b) => a - b);
+  const area = (g: Grid) => g.cols * g.rows * (g.square * n) ** 2;
+  let best = byCount.get(Math.max(...counts.filter(c => c <= USUAL_BOARDS)))!;
+  for (const count of counts.filter(c => c > USUAL_BOARDS)) {
+    const next = byCount.get(count)!;
+    if (area(next) > area(best) + 0.05 * width * height) best = next;
+  }
+  return best;
+}
+
 export function movesLayout(gridWidth: number, gridHeight: number, n: number, mode: MovesMode, cellMm: number): MovesLayout {
   const width = gridWidth * cellMm, height = gridHeight * cellMm;
   const caption = mode === 'collect' ? CAPTION : 0;
-  const squareFor = (cols: number, rows: number) => Math.min(
-    (width - 2 * MARGIN - (cols - 1) * GAP) / (cols * n),
-    (height - HEADER - MARGIN - rows * caption - (rows - 1) * GAP) / (rows * n),
-  );
-  let best = { cols: 1, rows: 1, square: squareFor(1, 1) };
-  for (let cols = 1; cols <= MAX_BOARDS; cols++) {
-    for (let rows = 1; cols * rows <= MAX_BOARDS; rows++) {
-      const square = squareFor(cols, rows);
-      if (square < MIN_SQUARE[mode]) continue;
-      const count = cols * rows, bestCount = best.cols * best.rows;
-      if (count > bestCount || (count === bestCount && square > best.square)) best = { cols, rows, square };
-    }
-  }
-  const { cols, rows, square } = best;
+  const { cols, rows, square } = chooseGrid(width, height, n, mode);
   const side = square * n;
   const usedW = cols * side + (cols - 1) * GAP;
   const usedH = rows * (side + caption) + (rows - 1) * GAP;
