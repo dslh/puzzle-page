@@ -732,9 +732,10 @@ Sixteen of these carry notes worth reading before editing them:
   max(2, stars) and stars + 3 moves. Each board has its own seed, so bigger
   puzzles add boards and keep the first ones. `movesLayout` takes the most
   boards up to six, then up to twelve only where they cover 5% more of the
-  puzzle, so a size can swap many small boards for fewer big ones. Where
-  even one board falls short of the minimum square (a 3-high strip), boards
-  may go down to 7mm squares, so a full-width strip takes four. There is no
+  puzzle, so a size can swap many small boards for fewer big ones. Squares
+  may go down to 7mm where that covers a quarter more of the puzzle (or
+  where even one board falls short of the minimum, as on a 3-high strip), so
+  a full-width strip takes four 6×6 boards and a 10×5 takes eight. There is no
   written instruction: the parent says what to do. The pawn is left out on
   purpose. Piece art is the Chess puzzle's.
 - **Chess pieces and boards** (all three chess puzzles) - the pieces in

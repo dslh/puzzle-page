@@ -66,6 +66,7 @@ test('layouts fit on the puzzle at every size', () => {
   assert.equal(movesLayout(6, 6, 5, 'where', 19).origins.length, 4);
   assert.equal(movesLayout(8, 5, 5, 'collect', 19).origins.length, 2);
   assert.equal(movesLayout(10, 3, 6, 'where', 19).origins.length, 4);
+  assert.equal(movesLayout(10, 5, 6, 'where', 19).origins.length, 8);
 });
 
 test('renders with and without answers', () => {
