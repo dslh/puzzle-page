@@ -3,7 +3,7 @@ import { curvePath, wallRuns } from './curves';
 import { clearance } from './concentric';
 import { generateMaze, generateRegionMaze, type Grain, type Maze as MazeType, type Turns } from './generator';
 import type { GridShape, Point } from './grids';
-import { MAZE_THEMES, themeId } from './themes';
+import { CHRISTMAS_THEMES, MAZE_THEMES, themeId } from './themes';
 import type { PuzzleProps } from '../../../types/puzzle';
 import { flowingPath } from '../../../utils/flowingPath';
 import AnswerPath from '../../AnswerPath';
@@ -57,7 +57,7 @@ function getMazeDimensions(gridWidth: number, gridHeight: number, ratio: number)
   };
 }
 
-export default function Maze({ showAnswers = false, gridWidth = 4, gridHeight = 4, seed = 0, config, region }: PuzzleProps<MazeConfig>) {
+export default function Maze({ showAnswers = false, gridWidth = 4, gridHeight = 4, seed = 0, config, region, season }: PuzzleProps<MazeConfig>) {
   const gridShape = config?.gridShape ?? 'square';
   const ratio = config?.cellSizeRatio ?? 2;
   const branchiness = config?.branchiness ?? 'medium';
@@ -86,12 +86,14 @@ export default function Maze({ showAnswers = false, gridWidth = 4, gridHeight = 
 
   const runs = useMemo(() => (maze && curvyWalls ? wallRuns(maze.walls) : []), [maze, curvyWalls]);
 
+  // A pair chosen by name wins over the season
   const theme = useMemo(() => {
-    const chosen = MAZE_THEMES.find((t) => themeId(t) === themeChoice);
+    const chosen = [...MAZE_THEMES, ...CHRISTMAS_THEMES].find((t) => themeId(t) === themeChoice);
     if (chosen) return chosen;
-    const themeIndex = Math.floor(seededRandom(seed + 12345) * MAZE_THEMES.length);
-    return MAZE_THEMES[themeIndex];
-  }, [seed, themeChoice]);
+    const themes = season === 'christmas' ? CHRISTMAS_THEMES : MAZE_THEMES;
+    const themeIndex = Math.floor(seededRandom(seed + 12345) * themes.length);
+    return themes[themeIndex];
+  }, [seed, themeChoice, season]);
 
   // No room for a maze in the gaps
   if (!maze) return null;

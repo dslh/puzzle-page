@@ -1,6 +1,6 @@
 import type { MazeConfig } from './index';
 import type { GridShape } from './grids';
-import { MAZE_THEMES, themeId } from './themes';
+import { CHRISTMAS_THEMES, MAZE_THEMES, themeId } from './themes';
 import { OUTLINES } from './concentric';
 import type { Grain, Turns } from './generator';
 import { HIDDEN_PICTURES } from './hidden';
@@ -255,6 +255,13 @@ export default function MazeConfigBar({ value, onChange, fill, size }: MazeConfi
             {t.start} → {t.end}
           </option>
         ))}
+        <optgroup label="Christmas">
+          {CHRISTMAS_THEMES.map((t) => (
+            <option key={themeId(t)} value={themeId(t)}>
+              {t.start} → {t.end}
+            </option>
+          ))}
+        </optgroup>
       </select>
     </div>
   );

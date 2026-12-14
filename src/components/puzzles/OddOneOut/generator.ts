@@ -1,4 +1,5 @@
 import { SeededRandom } from '../../../utils/random';
+import type { Season } from '../../../types/puzzle';
 
 interface EmojiTheme {
   name: string;
@@ -49,6 +50,15 @@ const EMOJI_THEMES: EmojiTheme[] = [
 ];
 
 /**
+ * For the season switch. 26 pictures: enough for every grid but a 7×7 Find
+ * the Pair (48), which keeps the usual themes.
+ */
+const CHRISTMAS_THEME: EmojiTheme = {
+  name: 'Christmas',
+  emojis: ['🎄', '🎅', '🤶', '⛄', '🦌', '🎁', '🧦', '🌟', '🔔', '🕯️', '🧝', '🛷', '👼', '❄️', '🍪', '🥛', '🥕', '🧣', '🧤', '🎀', '⛪', '🐑', '🐫', '🫏', '🥧', '🎶'],
+};
+
+/**
  * 'odd': every picture appears twice, apart from one on its own.
  * 'pair': every picture appears once, apart from one that appears twice.
  */
@@ -61,7 +71,7 @@ export interface OddOneOutPuzzle {
   themeName: string;
 }
 
-export function generateOddOneOut(size: 3 | 5 | 7, mode: OddOneOutMode, seed: number): OddOneOutPuzzle {
+export function generateOddOneOut(size: 3 | 5 | 7, mode: OddOneOutMode, seed: number, season?: Season): OddOneOutPuzzle {
   const random = new SeededRandom(seed);
   const cellCount = size * size;
 
@@ -70,7 +80,8 @@ export function generateOddOneOut(size: 3 | 5 | 7, mode: OddOneOutMode, seed: nu
   // only some themes have; every theme has enough for the other grids.
   const distinctCount = mode === 'odd' ? (cellCount + 1) / 2 : cellCount - 1;
   const themes = EMOJI_THEMES.filter(t => t.emojis.length >= distinctCount);
-  const theme = themes[random.nextInt(themes.length)];
+  const pick = themes[random.nextInt(themes.length)];
+  const theme = season === 'christmas' && CHRISTMAS_THEME.emojis.length >= distinctCount ? CHRISTMAS_THEME : pick;
 
   const selectedEmojis = random.shuffle(theme.emojis).slice(0, distinctCount);
 

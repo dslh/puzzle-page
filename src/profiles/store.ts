@@ -1,6 +1,6 @@
-import { AGE_BANDS, GRID_COLS, GRID_ROWS } from '../types/puzzle';
-import type { AgeBand, AgeSetting, PlacedPuzzle } from '../types/puzzle';
-import { getPuzzleDefinition } from '../components/puzzles';
+import { AGE_BANDS, GRID_COLS, GRID_ROWS, SEASONS } from '../types/puzzle';
+import type { AgeBand, AgeSetting, PlacedPuzzle, Season } from '../types/puzzle';
+import { getPuzzleDefinition, hasSeason, withSeason } from '../components/puzzles';
 
 /**
  * Everything the editor keeps between visits, in this browser only: one
@@ -49,6 +49,11 @@ export interface Store {
   /** The chosen child, or null for Anyone */
   activeId: string | null;
   anyone: Anyone;
+  /**
+   * The sidebar's season switch, for every profile: puzzles in progress and
+   * new ones are drawn for it. Printed pages keep the season they had.
+   */
+  season: Season | null;
 }
 
 const STORE_KEY = 'puzzle-page:store';
@@ -72,11 +77,14 @@ export function newSeed(): number {
 }
 
 function emptyStore(age: AgeSetting = 'all'): Store {
-  return { version: 1, children: [], activeId: null, anyone: { age, settings: {}, page: [] } };
+  return { version: 1, children: [], activeId: null, anyone: { age, settings: {}, page: [] }, season: null };
 }
 
 const isAgeBand = (value: unknown): value is AgeBand =>
   AGE_BANDS.some(band => band.id === value);
+
+const isSeason = (value: unknown): value is Season =>
+  SEASONS.some(season => season.id === value);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -114,6 +122,7 @@ function cleanPuzzles(value: unknown): PlacedPuzzle[] {
       seed: seed as number,
       config: defaults && isRecord(item.config) ? { ...defaults, ...item.config } : defaults,
       ...(item.fill === true && { fill: true as const }),
+      ...(isSeason(item.season) && hasSeason(definition.type, item.season) && { season: item.season }),
     }];
   });
 }
@@ -166,6 +175,7 @@ export function parseStore(value: unknown): Store | null {
       settings: isRecord(anyone.settings) ? anyone.settings : {},
       page: cleanPuzzles(anyone.page),
     },
+    season: isSeason(value.season) ? value.season : null,
   };
 }
 
@@ -224,7 +234,7 @@ export function updateChild(store: Store, id: string, change: (child: Child) => 
 // The same puzzles in the same places, whatever their ids
 const sameLayout = (a: PlacedPuzzle[], b: PlacedPuzzle[]) => {
   const layout = (puzzles: PlacedPuzzle[]) => JSON.stringify(puzzles.map(p => (
-    [p.type, p.entry, p.x, p.y, p.width, p.height, p.seed, p.config, p.fill]
+    [p.type, p.entry, p.x, p.y, p.width, p.height, p.seed, p.config, p.fill, p.season]
   )));
   return layout(a) === layout(b);
 };
@@ -252,6 +262,20 @@ export function copyPage(page: SavedPage, reroll: boolean): PlacedPuzzle[] {
     id: newId(),
     seed: reroll ? newSeed() : puzzle.seed,
   }));
+}
+
+/**
+ * Turns the season switch: every page in progress, for every profile, is
+ * drawn for it. Printed pages are left as they were printed.
+ */
+export function setSeason(store: Store, season: Season | null): Store {
+  const repaint = (page: PlacedPuzzle[]) => page.map(puzzle => withSeason(puzzle, season));
+  return {
+    ...store,
+    season,
+    anyone: { ...store.anyone, page: repaint(store.anyone.page) },
+    children: store.children.map(child => ({ ...child, page: repaint(child.page) })),
+  };
 }
 
 /** How a sidebar entry's puzzle went the last time it was rated. */

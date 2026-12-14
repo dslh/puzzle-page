@@ -32,7 +32,7 @@ import { puzzleDefinition as lifeCycles } from './LifeCycles/definition';
 import { puzzleDefinition as whoGoesWhere } from './WhoGoesWhere/definition';
 import { puzzleDefinition as drawTheOtherHalf } from './DrawTheOtherHalf/definition';
 import { puzzleDefinition as spotTheDifference } from './SpotTheDifference/definition';
-import type { AgeBand, AgeSetting, PuzzleCategory, PuzzleDefinition, PuzzlePreset } from '../../types/puzzle';
+import type { AgeBand, AgeSetting, PlacedPuzzle, PuzzleCategory, PuzzleDefinition, PuzzlePreset, Season } from '../../types/puzzle';
 
 /**
  * Registry of all available puzzle types
@@ -154,4 +154,30 @@ export function getPuzzleDefinition(type: string) {
 export function getSidebarEntry(key: string | undefined, type: string): SidebarEntry | undefined {
   return SIDEBAR_ENTRIES.find(entry => entry.key === key)
     ?? SIDEBAR_ENTRIES.find(entry => entry.key === type);
+}
+
+/** Whether a puzzle type has its own pictures for a season. */
+export function hasSeason(type: string, season: Season): boolean {
+  const seasons: readonly Season[] | undefined = getPuzzleDefinition(type)?.seasons;
+  return seasons?.includes(season) ?? false;
+}
+
+/** Whether a sidebar entry, at its starting settings, comes with a season's pictures. */
+export function entryHasSeason(entry: SidebarEntry, age: AgeSetting, season: Season): boolean {
+  // Cast needed: registry aggregates heterogeneous puzzle types
+  const definition = entry.definition as unknown as PuzzleDefinition<unknown>;
+  if (!hasSeason(definition.type, season)) return false;
+  return definition.seasonShows?.(startingConfig(entry, age)) ?? true;
+}
+
+/**
+ * The puzzle drawn for a season, or null for the usual pictures. A puzzle
+ * with nothing for that season is left without one.
+ */
+export function withSeason(puzzle: PlacedPuzzle, season: Season | null): PlacedPuzzle {
+  const next = season && hasSeason(puzzle.type, season) ? season : undefined;
+  if (next === puzzle.season) return puzzle;
+  const changed = { ...puzzle, season: next };
+  if (!next) delete changed.season;
+  return changed;
 }

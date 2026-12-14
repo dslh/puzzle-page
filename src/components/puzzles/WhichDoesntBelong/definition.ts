@@ -9,6 +9,7 @@ export const puzzleDefinition: PuzzleDefinition = {
   category: 'thinking',
   component: WhichDoesntBelong,
   docs: () => import('./docs'),
+  seasons: ['christmas'],
   defaultWidth: 4,
   defaultHeight: 1,
   resizable: {

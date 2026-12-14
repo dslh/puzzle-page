@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import type { DragEvent } from 'react';
-import { SIDEBAR_ENTRIES, isEntryForAge, startingConfig, type SidebarEntry } from './puzzles';
+import { SIDEBAR_ENTRIES, entryHasSeason, isEntryForAge, startingConfig, type SidebarEntry } from './puzzles';
 import { useDragConfig } from '../contexts/DragConfigContext';
 import HelpButton from './help/HelpButton';
 import ProfilePicker from './ProfilePicker';
 import Backup from './Backup';
-import { AGE_BANDS, PUZZLE_CATEGORIES } from '../types/puzzle';
-import { activeChild, activeSlot, lastRating, updateSlot, type Store } from '../profiles/store';
+import { AGE_BANDS, PUZZLE_CATEGORIES, SEASONS } from '../types/puzzle';
+import { activeChild, activeSlot, lastRating, setSeason, updateSlot, type Store } from '../profiles/store';
 import type { StoreChange } from '../profiles/useStore';
 import { useCompactLayout } from '../utils/useCompactLayout';
 import styles from './Sidebar.module.css';
@@ -25,6 +25,9 @@ interface SidebarProps {
 }
 
 const RATING_NOTES = { easy: 'Too easy last time', hard: 'Too hard last time' } as const;
+
+const listFormat = (items: string[]) =>
+  new Intl.ListFormat('en-GB', { style: 'long', type: 'conjunction' }).format(items);
 
 const sameConfig = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -135,7 +138,7 @@ export default function Sidebar({ store, onChange, canSave, onAdd, onFill, open,
           )}
           <HelpButton
             className={styles.helpButton}
-            subject={{ ...entry, config: currentConfig }}
+            subject={{ ...entry, config: currentConfig, season: store.season ?? undefined }}
           />
           <button
             type="button"
@@ -200,7 +203,12 @@ export default function Sidebar({ store, onChange, canSave, onAdd, onFill, open,
   };
 
   const hidden = new Set(child?.notYet ?? []);
-  const listed = SIDEBAR_ENTRIES.filter(entry => isEntryForAge(entry, age) && !hidden.has(entry.key) && !entry.fill);
+  const listedAll = SIDEBAR_ENTRIES.filter(entry => isEntryForAge(entry, age) && !hidden.has(entry.key));
+  const listed = listedAll.filter(entry => !entry.fill);
+  const season = store.season;
+  const seasonal = season
+    ? [...new Set(listedAll.filter(entry => entryHasSeason(entry, age, season)).map(entry => entry.label))]
+    : [];
   const fillers = SIDEBAR_ENTRIES.filter(entry => isEntryForAge(entry, age) && entry.fill);
   const filler = slot.page.find(puzzle => puzzle.fill);
   const favourites = child
@@ -219,6 +227,31 @@ export default function Sidebar({ store, onChange, canSave, onAdd, onFill, open,
         </button>
       </div>
       <ProfilePicker store={store} onChange={onChange} />
+      <section className={styles.season} aria-labelledby="season-heading">
+        <h2 className={styles.listHeading} id="season-heading">Pictures</h2>
+        <div className={styles.fillChoices} role="group" aria-labelledby="season-heading">
+          {[null, ...SEASONS].map(option => {
+            const chosen = (option?.id ?? null) === store.season;
+            return (
+              <button
+                key={option?.id ?? 'usual'}
+                type="button"
+                className={`${styles.fillChoice} ${chosen ? styles.selected : ''}`}
+                aria-pressed={chosen}
+                onClick={() => onChange(setSeason(store, option?.id ?? null))}
+              >
+                {option ? <><span aria-hidden="true">{option.icon}</span> {option.label}</> : 'Usual'}
+              </button>
+            );
+          })}
+        </div>
+        {season && seasonal.length > 0 && (
+          <p className={styles.instructions}>
+            {SEASONS.find(s => s.id === store.season)?.label} pictures in {listFormat(seasonal)}.
+            The rest stay as they are.
+          </p>
+        )}
+      </section>
       <h2 className={styles.listHeading}>Puzzles</h2>
       <p className={styles.instructions}>
         {compact

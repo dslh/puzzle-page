@@ -32,6 +32,11 @@ const docs: PuzzleDoc = {
         A child may still find a reason of their own. If it makes sense, it counts.
       </p>
       <p>The dots at the top are a reminder of the idea: four the same, one different.</p>
+      <p>
+        With <em>Pictures</em> set to <em>Christmas</em>, every other row is four Christmas
+        things and one that isn’t, starting with the first. Party things and cakes are
+        never the odd one out there, as they could count as Christmassy too.
+      </p>
     </>
   ),
 

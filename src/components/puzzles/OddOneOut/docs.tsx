@@ -38,6 +38,10 @@ const docs: PuzzleDoc<OddOneOutConfig> = {
         Some themes are harder than others. Faces and space (with its moon shapes) have
         many pictures that look alike, especially printed in black and white.
       </p>
+      <p>
+        With <em>Pictures</em> set to <em>Christmas</em>, every grid uses Christmas
+        pictures, except a 7×7 pair grid, which needs more than there are.
+      </p>
     </>
   ),
 

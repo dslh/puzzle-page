@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { CELL_SIZE_MM } from '../types/puzzle';
-import type { PlacedPuzzle } from '../types/puzzle';
+import type { PlacedPuzzle, Season } from '../types/puzzle';
 import { getPuzzleDefinition, getSidebarEntry } from './puzzles';
 import HelpButton from './help/HelpButton';
 import { trackPointerDrag } from '../utils/pointerDrag';
@@ -222,6 +222,7 @@ export default function PuzzleWrapper({ showAnswers = false, puzzle, region, onR
       config: unknown;
       showAnswers: boolean;
       region?: string;
+      season?: Season;
     }>;
 
     // Use puzzle's stored config, fallback to definition default
@@ -235,6 +236,7 @@ export default function PuzzleWrapper({ showAnswers = false, puzzle, region, onR
         config={config}
         showAnswers={showAnswers}
         region={fill ? region : undefined}
+        season={puzzle.season}
       />
     );
   };
@@ -286,6 +288,7 @@ export default function PuzzleWrapper({ showAnswers = false, puzzle, region, onR
                   category: entry?.category ?? puzzleDef.category,
                   ages: entry?.ages ?? puzzleDef.ages,
                   config: puzzle.config ?? puzzleDef.defaultConfig,
+                  season: puzzle.season,
                 }}
               />
             )}

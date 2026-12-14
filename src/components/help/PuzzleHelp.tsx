@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { AGE_BANDS, PUZZLE_CATEGORIES, type AgeBand, type PuzzleCategory } from '../../types/puzzle';
+import { AGE_BANDS, PUZZLE_CATEGORIES, type AgeBand, type PuzzleCategory, type Season } from '../../types/puzzle';
 import type { ExampleSpec, PuzzleDoc, SettingDoc } from '../../types/puzzleDoc';
 import type { AnyPuzzleDefinition } from '../puzzles';
 import PuzzleExample from './PuzzleExample';
@@ -15,6 +15,8 @@ export interface HelpSubject {
   ages?: AgeBand[];
   /** The settings in force where the help was opened; examples start from them. */
   config: unknown;
+  /** The season it is drawn for there, so the examples match */
+  season?: Season;
 }
 
 interface PuzzleHelpProps {
@@ -30,7 +32,7 @@ const OPTION_EXAMPLE_PX = 220;
 type LoadState = { status: 'loading' } | { status: 'ready'; doc: PuzzleDoc } | { status: 'failed' };
 
 export default function PuzzleHelp({ subject, onClose }: PuzzleHelpProps) {
-  const { definition, label, icon, category, ages, config } = subject;
+  const { definition, label, icon, category, ages, config, season } = subject;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [load, setLoad] = useState<LoadState>({ status: 'loading' });
   // Every example shares one seed, so "Show another" redraws them together
@@ -77,6 +79,7 @@ export default function PuzzleHelp({ subject, onClose }: PuzzleHelpProps) {
           height={height}
           seed={spec?.seed ?? currentSeed}
           scale={scale}
+          season={season}
         />
       ),
     };

@@ -14,6 +14,7 @@ export const puzzleDefinition: PuzzleDefinition<MazeConfig> = {
   },
   component: Maze,
   docs: () => import('./docs'),
+  seasons: ['christmas'],
   configComponent: MazeConfigBar,
   defaultWidth: 4,
   defaultHeight: 4,

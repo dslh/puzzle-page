@@ -65,13 +65,14 @@ export default function PuzzleSheet({ puzzle, onReroll, onRemove, onConfigChange
       <div className={styles.actions}>
         <HelpButton
           className={styles.roundButton}
-          subject={entry ? { ...entry, config } : {
+          subject={entry ? { ...entry, config, season: puzzle.season } : {
             definition,
             label,
             icon,
             category: definition.category,
             ages: definition.ages,
             config,
+            season: puzzle.season,
           }}
         />
         <button type="button" className={styles.action} onClick={() => onReroll(puzzle.id)}>

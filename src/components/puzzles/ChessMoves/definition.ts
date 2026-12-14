@@ -12,6 +12,9 @@ export const puzzleDefinition: PuzzleDefinition<ChessMovesConfig> = {
   component: ChessMoves,
   configComponent: ChessMovesConfigBar,
   docs: () => import('./docs'),
+  // Presents for the stars; the dot-the-moves boards have nothing to swap
+  seasons: ['christmas'],
+  seasonShows: config => config.mode === 'collect',
   defaultWidth: 6,
   defaultHeight: 6,
   defaultConfig: {

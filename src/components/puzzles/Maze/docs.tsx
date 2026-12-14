@@ -37,6 +37,10 @@ const docs: PuzzleDoc<MazeConfig> = {
         and changes shape when you move them. If the space is in pieces, it takes the
         biggest. The start and finish are the two ends furthest apart.
       </p>
+      <p>
+        With <em>Pictures</em> set to <em>Christmas</em> in the list of puzzles, a random
+        pair is a Christmas one, such as 🎅 → 🎁 or ⛄ → 🥕.
+      </p>
     </>
   ),
 
@@ -264,7 +268,8 @@ const docs: PuzzleDoc<MazeConfig> = {
       description: (
         <p>
           The pair of pictures, such as 🐭 → 🧀 or 🚀 → 🌙. <em>Random pair</em> lets
-          each maze pick its own. It changes nothing else.
+          each maze pick its own, from the Christmas pairs at Christmas. It changes
+          nothing else.
         </p>
       ),
     },

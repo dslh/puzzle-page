@@ -4,11 +4,11 @@ import type { PuzzleProps } from '../../../types/puzzle';
 import AnswerCircle from '../../AnswerCircle';
 import styles from './WhichDoesntBelong.module.css';
 
-export default function WhichDoesntBelong({ showAnswers = false, gridHeight = 1, seed }: PuzzleProps) {
+export default function WhichDoesntBelong({ showAnswers = false, gridHeight = 1, seed, season }: PuzzleProps) {
   // Generate one puzzle per row
   const puzzles = useMemo(
-    () => generateWhichDoesntBelong(seed, gridHeight),
-    [gridHeight, seed]
+    () => generateWhichDoesntBelong(seed, gridHeight, season),
+    [gridHeight, seed, season]
   );
 
   return (

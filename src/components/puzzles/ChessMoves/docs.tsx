@@ -11,7 +11,7 @@ const docs: PuzzleDoc<ChessMovesConfig> = {
   howItWorks: <>
     <p>This is how chess clubs start young children: one piece at a time, on a small board, long before a real game. Show them the piece’s move first, with a real piece if you have one.</p>
     <p><strong>Dot the moves</strong> (Where Can It Go?): each board has one piece. They put a dot on every square it could move to in one go.</p>
-    <p><strong>Collect stars</strong> (Collect the Stars): they draw the piece’s route, one move at a time, until it has landed on every star. Passing over a star does not count. It must stop there. Under each board is the fewest moves it can be done in.</p>
+    <p><strong>Collect stars</strong> (Collect the Stars): they draw the piece’s route, one move at a time, until it has landed on every star. Passing over a star does not count. It must stop there. Under each board is the fewest moves it can be done in. With <em>Pictures</em> set to <em>Christmas</em>, the stars are presents.</p>
     <p>White pawns can stand in the way. These are the player’s own pieces. A piece cannot land on them or slide past them. The knight jumps, so it can hop over them, but it still cannot land on one.</p>
     <p>How each piece moves:</p>
     <ul>

@@ -52,6 +52,8 @@ export interface PlacedPuzzle {
    * collide with it, and it is never moved or resized. One per page at most.
    */
   fill?: true;
+  /** Drawn with that season's pictures (see `SEASONS`); only on puzzles that have them. */
+  season?: Season;
 }
 
 /**
@@ -69,6 +71,8 @@ export interface PuzzleProps<TConfig = unknown> {
    * filler is given the whole page, so gridWidth × gridHeight is the page.
    */
   region?: string;
+  /** Pictures for a time of year, from the sidebar's switch. Absent for the usual ones. */
+  season?: Season;
 }
 
 export interface ResizableConfig {
@@ -106,6 +110,16 @@ export const PUZZLE_CATEGORIES = [
 ] as const;
 
 export type PuzzleCategory = typeof PUZZLE_CATEGORIES[number]['id'];
+
+/**
+ * Times of year a puzzle can be drawn for, from the sidebar's switch. A
+ * puzzle that has pictures for one lists it in its definition's `seasons`.
+ */
+export const SEASONS = [
+  { id: 'christmas', label: 'Christmas', icon: '🎄' },
+] as const;
+
+export type Season = typeof SEASONS[number]['id'];
 
 /**
  * Age bands for the sidebar's age switch, youngest first. 'all' shows every
@@ -161,6 +175,10 @@ export interface PuzzleDefinition<TConfig = unknown> {
   presets?: PuzzlePreset<TConfig>[];
   ages?: AgeBand[];          // Bands the sidebar lists it under; all if absent
   ageConfig?: AgeConfig<TConfig>;
+  /** Seasons it has its own pictures for (see `SEASONS`) */
+  seasons?: Season[];
+  /** Whether these settings show the season's pictures, where only some do; always if absent */
+  seasonShows?: (config: TConfig) => boolean;
   /** The help page, loaded when it is opened: `() => import('./docs')` */
   docs?: () => Promise<{ default: PuzzleDoc<TConfig> }>;
 }

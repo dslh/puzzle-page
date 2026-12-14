@@ -184,6 +184,26 @@ weren't there; it is never moved or resized itself. One per page
   make no sense in a gap. Only Maze is one so far; Word Search, Find the
   Pair and Missing Numbers' 100 square are the likely next.
 
+### Seasons
+
+The sidebar's **Pictures** switch (Usual / 🎄 Christmas, `SEASONS` in
+`puzzle.ts`) redraws puzzles with pictures for a time of year. It is
+`Store.season`, for every profile. A placed puzzle carries its own
+`season`, which reaches the component as the `season` prop: `setSeason`
+stamps it on every page in progress, and new puzzles get it from
+`withSeason`. Printed pages keep the season they had; "Make one like
+the last page" takes today's.
+
+A puzzle joins in by listing `seasons: ['christmas']` in its definition
+and reading `season` (add it to `useMemo` deps). Draw the same puzzle
+otherwise: change only the pictures, so the switch never moves anything.
+`seasonShows` says which settings have something to swap, for the
+sidebar's list. So far: Maze (`CHRISTMAS_THEMES` for a random pair),
+Which Doesn't Belong? (every other row is `CHRISTMAS`, its items taken out
+of their usual groups meanwhile, never the odd one out), Odd One Out (a
+Christmas theme where it has enough pictures) and Collect the Stars
+(presents for stars).
+
 ## Adding a New Puzzle
 
 ### 1. Create Puzzle Directory Structure
@@ -524,8 +544,8 @@ Everything is kept in this browser only (`localStorage`, key
 `puzzle-page:store`), saved on every change; no accounts or server.
 `src/profiles/store.ts` holds the types and pure helpers, `useStore` the state.
 
-- **`Store`**: `children` (one `Child` each), `activeId` (null = Anyone) and
-  `anyone`. Each has an age, a `page` in progress and learned `settings`; a
+- **`Store`**: `children` (one `Child` each), `activeId` (null = Anyone),
+  `anyone` and `season` (see **Seasons**). Each has an age, a `page` in progress and learned `settings`; a
   child also has `favourites` and `notYet` (sidebar entry keys) and a
   `history` of `SavedPage`s, newest first, capped at 200.
 - **Learned settings** are keyed by sidebar entry: whatever was last set, in
@@ -953,7 +973,7 @@ Follow "Adding Configuration to a Puzzle" section. Config component is optional 
 Update constants in `src/types/puzzle.ts` (`GRID_COLS`, `GRID_ROWS`). All components reference these.
 
 ### Modify existing puzzle
-Edit files in `src/components/puzzles/{PuzzleName}/`. Changes to generator/component don't affect other puzzles.
+Edit files in `src/components/puzzles/{PuzzleName}/`. Changes to generator/component don't affect other puzzles. We are pre-release so it's fine if changes to a puzzle's generator affect saved puzzles.
 
 ### Debug collision detection
 One implementation: `collides` in `src/utils/placement.ts`, used for drops,

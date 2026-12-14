@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { CELL_SIZE_MM, GRID_COLS, GRID_ROWS, type PlacedPuzzle } from '../types/puzzle';
+import { CELL_SIZE_MM, GRID_COLS, GRID_ROWS, type PlacedPuzzle, type Season } from '../types/puzzle';
 import { getPuzzleDefinition } from './puzzles';
 import { freeRegion } from '../utils/placement';
 import styles from './PagePreview.module.css';
@@ -36,6 +36,7 @@ function PagePreview({ puzzles, width }: PagePreviewProps) {
           seed: number;
           config: unknown;
           region?: string;
+          season?: Season;
         }>;
         return (
           <div
@@ -54,6 +55,7 @@ function PagePreview({ puzzles, width }: PagePreviewProps) {
               seed={puzzle.seed}
               config={puzzle.config ?? definition.defaultConfig}
               region={puzzle.fill ? region : undefined}
+              season={puzzle.season}
             />
           </div>
         );

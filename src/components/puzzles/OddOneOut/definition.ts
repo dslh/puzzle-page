@@ -21,6 +21,7 @@ export const puzzleDefinition: PuzzleDefinition<OddOneOutConfig> = {
   ],
   component: OddOneOut,
   docs: () => import('./docs'),
+  seasons: ['christmas'],
   configComponent: OddOneOutConfigBar,
   defaultWidth: 5,
   defaultHeight: 5,

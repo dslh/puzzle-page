@@ -1,4 +1,5 @@
 import { SeededRandom } from '../../../utils/random';
+import type { Season } from '../../../types/puzzle';
 
 // Category definition with emojis
 export interface Category {
@@ -174,6 +175,19 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
+/**
+ * Christmas things, for the season switch. Several live in another category
+ * the rest of the year (🦌 wild animals, 🎁 celebration, 🔔 music...), so
+ * while it is on they are taken out of those, and no row shows one twice.
+ * Celebration and desserts clash with it: a party popper or a cake among
+ * Christmas things could fairly be called Christmassy too.
+ */
+export const CHRISTMAS: Category = {
+  name: 'Christmas',
+  items: ['🎄', '🎅', '🤶', '⛄', '🦌', '🎁', '🧦', '🌟', '🔔', '🕯️', '🧝', '🛷', '👼', '❄️'],
+  families: ['christmas', 'party'],
+};
+
 const ITEMS_PER_GROUP = 4;
 
 export function clash(a: Category, b: Category): boolean {
@@ -182,11 +196,12 @@ export function clash(a: Category, b: Category): boolean {
 
 function generateRow(
   random: SeededRandom,
-  correctCategory: Category
+  correctCategory: Category,
+  categories: Category[],
 ): WhichDoesntBelongPuzzle {
   // Any category from an unrelated family can supply the odd one out
   const outlierCategory = random.shuffle(
-    CATEGORIES.filter(category => !clash(category, correctCategory))
+    categories.filter(category => !clash(category, correctCategory))
   )[0];
 
   const correctItems = random.shuffle([...correctCategory.items]).slice(0, ITEMS_PER_GROUP);
@@ -212,15 +227,31 @@ function generateRow(
  */
 export function generateWhichDoesntBelong(
   seed: number,
-  rowCount: number
+  rowCount: number,
+  season?: Season,
 ): WhichDoesntBelongPuzzle[] {
   const random = new SeededRandom(seed);
+  const christmas = season === 'christmas';
+  // The usual categories, less anything the Christmas group has borrowed.
+  // Christmas never supplies an odd one out: a reindeer among animals, or
+  // a sock among clothes, would belong.
+  const categories = christmas
+    ? CATEGORIES.map(category => ({
+      ...category,
+      items: category.items.filter(item => !CHRISTMAS.items.includes(item)),
+    }))
+    : CATEGORIES;
 
   const rows: WhichDoesntBelongPuzzle[] = [];
   let order: Category[] = [];
   for (let i = 0; i < rowCount; i++) {
-    if (order.length === 0) order = random.shuffle(CATEGORIES);
-    rows.push(generateRow(random, order.pop() as Category));
+    // At Christmas, every other row is Christmas things, starting with the first
+    if (christmas && i % 2 === 0) {
+      rows.push(generateRow(random, CHRISTMAS, categories));
+      continue;
+    }
+    if (order.length === 0) order = random.shuffle(categories);
+    rows.push(generateRow(random, order.pop() as Category, categories));
   }
   return rows;
 }

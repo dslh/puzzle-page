@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { PuzzleProps } from '../../../types/puzzle';
+import type { PuzzleProps, Season } from '../../../types/puzzle';
 import { CELL_SIZE_MM } from '../../../types/puzzle';
 import AnswerPath from '../../AnswerPath';
 import { CAPTION, generateBoards, movesLayout, type Board, type BoardSize, type MovesMode, type PieceChoice } from './generator';
@@ -19,16 +19,40 @@ export interface ChessMovesConfig {
 
 const EXAMPLE_INK = '#7a7f86';
 
-function instruction(mode: MovesMode, piece: PieceChoice): string {
+function instruction(mode: MovesMode, piece: PieceChoice, season?: Season): string {
   const who = piece === 'mixed' ? 'each piece' : `the ${piece}`;
   return mode === 'where'
     ? `Put a dot on every square ${who} can move to.`
-    : `Move ${who} to land on every star.`;
+    : `Move ${who} to land on every ${season === 'christmas' ? 'present' : 'star'}.`;
 }
 
-function BoardView({ board, index, x0, y0, square, example, showAnswers, showMoves }: {
+// Wrapping paper for the presents, in turn: [paper, its edge]. No greens,
+// which would sink into the lime board.
+const WRAPPING = [['#e0504a', '#8f2622'], ['#4f82d6', '#24497f'], ['#a463d4', '#5c2f80']] as const;
+
+/**
+ * A wrapped present in place of a star, for Christmas: a box, its lid, a
+ * gold ribbon and a bow, sized like the star (r is the star's radius).
+ */
+function Present({ cx, cy, r, colour }: { cx: number; cy: number; r: number; colour: number }) {
+  const [paper, edge] = WRAPPING[colour % WRAPPING.length];
+  const ribbon = '#f5c542', ribbonEdge = '#a87b12';
+  const y = cy + 0.08 * r;
+  const at = (x: number, dy: number) => `${(cx + x * r).toFixed(2)} ${(y + dy * r).toFixed(2)}`;
+  const loop = (side: 1 | -1) => `M${at(0, -0.58)}C${at(-0.15 * side, -1.02)} ${at(-0.75 * side, -1.06)} ${at(-0.6 * side, -0.72)}C${at(-0.52 * side, -0.58)} ${at(-0.22 * side, -0.58)} ${at(0, -0.58)}Z`;
+  return <g data-star data-present strokeWidth={0.3} strokeLinejoin="round">
+    <rect x={cx - 0.78 * r} y={y - 0.36 * r} width={1.56 * r} height={1.2 * r} fill={paper} stroke={edge} />
+    <rect x={cx - 0.13 * r} y={y - 0.36 * r} width={0.26 * r} height={1.2 * r} fill={ribbon} stroke={ribbonEdge} />
+    <rect x={cx - 0.92 * r} y={y - 0.6 * r} width={1.84 * r} height={0.3 * r} fill={paper} stroke={edge} />
+    <rect x={cx - 0.13 * r} y={y - 0.6 * r} width={0.26 * r} height={0.3 * r} fill={ribbon} stroke={ribbonEdge} />
+    <path d={loop(1)} fill={ribbon} stroke={ribbonEdge} />
+    <path d={loop(-1)} fill={ribbon} stroke={ribbonEdge} />
+  </g>;
+}
+
+function BoardView({ board, index, x0, y0, square, example, showAnswers, showMoves, season }: {
   board: Board; index: number; x0: number; y0: number; square: number;
-  example: boolean; showAnswers: boolean; showMoves: boolean;
+  example: boolean; showAnswers: boolean; showMoves: boolean; season?: Season;
 }) {
   const { n } = board;
   const side = n * square;
@@ -47,8 +71,9 @@ function BoardView({ board, index, x0, y0, square, example, showAnswers, showMov
       return <rect key={s} x={x0 + x * square} y={y0 + y * square} width={square} height={square} fill={(x + y) % 2 ? 'var(--board-dark)' : 'var(--board-light)'} />;
     })}
     <rect x={x0} y={y0} width={side} height={side} fill="none" stroke="#3a3f45" strokeWidth={0.5} />
-    {board.mode === 'collect' && board.stars.map(s => {
+    {board.mode === 'collect' && board.stars.map((s, i) => {
       const [cx, cy] = centre(s);
+      if (season === 'christmas') return <Present key={`star${s}`} cx={cx} cy={cy} r={square * 0.36} colour={index + i} />;
       return <path key={`star${s}`} data-star d={starPath(cx, cy, square * 0.36)} fill="#f5c542" stroke="#a87b12" strokeWidth={0.3} strokeLinejoin="round" />;
     })}
     {board.blockers.map(s => pieceAt(s, PAWN_IMAGE, `pawn${s}`))}
@@ -80,7 +105,7 @@ function BoardView({ board, index, x0, y0, square, example, showAnswers, showMov
   </g>;
 }
 
-export default function ChessMoves({ gridWidth, gridHeight, seed, config, showAnswers = false }: PuzzleProps<ChessMovesConfig>) {
+export default function ChessMoves({ gridWidth, gridHeight, seed, config, showAnswers = false, season }: PuzzleProps<ChessMovesConfig>) {
   const mode = config?.mode ?? 'where';
   const piece = config?.piece ?? 'rook';
   const boardSize = config?.boardSize ?? 5;
@@ -96,10 +121,10 @@ export default function ChessMoves({ gridWidth, gridHeight, seed, config, showAn
     [seed, count, mode, piece, boardSize, blockers, stars],
   );
 
-  return <svg className={styles.puzzle} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={instruction(mode, piece)}>
+  return <svg className={styles.puzzle} viewBox={`0 0 ${layout.width} ${layout.height}`} role="img" aria-label={instruction(mode, piece, season)}>
     {boards.map((board, index) => <BoardView key={index} board={board} index={index}
       x0={layout.origins[index][0]} y0={layout.origins[index][1]} square={layout.square}
       example={workedExample && index === 0 && count > 1} showAnswers={showAnswers}
-      showMoves={showMoves} />)}
+      showMoves={showMoves} season={season} />)}
   </svg>;
 }

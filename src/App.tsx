@@ -3,7 +3,7 @@ import Sidebar from './components/Sidebar';
 import GridLayout from './components/GridLayout';
 import PuzzleSheet from './components/PuzzleSheet';
 import PageHistory from './components/PageHistory';
-import { getSidebarEntry, type SidebarEntry } from './components/puzzles';
+import { getSidebarEntry, withSeason, type SidebarEntry } from './components/puzzles';
 import { DragConfigProvider } from './contexts/DragConfigContext';
 import { GRID_COLS, GRID_ROWS, type PlacedPuzzle } from './types/puzzle';
 import { activeChild, activeSlot, copyPage, newSeed, recordPrint, updateSlot, type SavedPage } from './profiles/store';
@@ -96,7 +96,8 @@ function App() {
 
   // Dropped from the sidebar. Selected, so its controls open and it's seen
   // where it landed.
-  const handleAddPuzzle = (puzzle: PlacedPuzzle) => {
+  const handleAddPuzzle = (dropped: PlacedPuzzle) => {
+    const puzzle = withSeason(dropped, store.season);
     setPage(page => [...page, puzzle]);
     select(puzzle.id);
   };
@@ -110,7 +111,7 @@ function App() {
       setDrawerOpen(false);
       return false;
     }
-    const puzzle = newPlacedPuzzle(type, spot.x, spot.y, spot.width, spot.height, config, entry.key);
+    const puzzle = withSeason(newPlacedPuzzle(type, spot.x, spot.y, spot.width, spot.height, config, entry.key), store.season);
     setPage(page => [...page, puzzle]);
     const shrunk = spot.width !== defaultWidth || spot.height !== defaultHeight;
     setNotice(shrunk ? `Added ${entry.label} at ${spot.width}×${spot.height} to fit` : null);
@@ -134,10 +135,10 @@ function App() {
       select(current.id);
       return;
     }
-    const filler: PlacedPuzzle = {
+    const filler: PlacedPuzzle = withSeason({
       ...newPlacedPuzzle(entry.definition.type, 0, 0, GRID_COLS, GRID_ROWS, config, entry.key),
       fill: true,
-    };
+    }, store.season);
     setPage(page => [...page.filter(p => !p.fill), filler], current && `Replaced ${puzzleLabel(current)}`);
     select(filler.id);
   };
@@ -211,8 +212,10 @@ function App() {
     if (print) setPrintPending(true);
   };
 
+  // New puzzles like an old page's are drawn for the season it is now
   const handleUsePage = (page: SavedPage, reroll: boolean) => {
-    choosePage(copyPage(page, reroll), false);
+    const copy = copyPage(page, reroll);
+    choosePage(reroll ? copy.map(p => withSeason(p, store.season)) : copy, false);
   };
 
   const handlePrintAgain = (page: SavedPage) => {

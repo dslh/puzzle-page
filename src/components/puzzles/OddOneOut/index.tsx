@@ -16,13 +16,13 @@ function seededRandom(seed: number): number {
   return x - Math.floor(x);
 }
 
-export default function OddOneOut({ showAnswers = false, gridWidth, gridHeight, seed, config }: PuzzleProps<OddOneOutConfig>) {
+export default function OddOneOut({ showAnswers = false, gridWidth, gridHeight, seed, config, season }: PuzzleProps<OddOneOutConfig>) {
   const mode = config?.mode ?? 'odd';
   const size = config?.size ?? 5;
 
   const puzzle = useMemo(() => {
-    return generateOddOneOut(size, mode, seed);
-  }, [size, mode, seed]);
+    return generateOddOneOut(size, mode, seed, season);
+  }, [size, mode, seed, season]);
 
   // Calculate cell size to fit within the allocated grid space
   // Use the smaller dimension to ensure it fits
