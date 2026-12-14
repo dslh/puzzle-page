@@ -6,8 +6,14 @@ import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import Scene from '../src/components/puzzles/SpotTheDifference/Scene';
-import { FEATURES, PROPS, SCENES, featureSpec, generateScene, type Feature, type GeneratedScene } from '../src/components/puzzles/SpotTheDifference/generator';
+import { FEATURES, PROPS, SCENES, featureSpec, generateScene, type Feature, type GeneratedScene, type SceneTheme } from '../src/components/puzzles/SpotTheDifference/generator';
 import { FEATURE_PART, pictureLayout, sceneLayout } from '../src/components/puzzles/SpotTheDifference/layout';
+
+// Every scene drawn, the Christmas one too, which the Pictures switch picks.
+const THEMES: SceneTheme[] = [...SCENES.map(scene => scene.id), 'christmas'];
+const make = (seed: number, count: 3 | 5 | 7, theme: SceneTheme) => theme === 'christmas'
+  ? generateScene(seed, count, 'garden', 'christmas')
+  : generateScene(seed, count, theme);
 
 function render(scene: GeneratedScene, second: boolean, outline = false, answers = false, aspect?: number) {
   return renderToStaticMarkup(createElement(Scene, { scene, second, outline, answers, aspect }))
@@ -15,13 +21,13 @@ function render(scene: GeneratedScene, second: boolean, outline = false, answers
 }
 
 test('seeds reproduce scenes, counts are exact, and more differences keep previous answers', () => {
-  for (const { id } of SCENES) {
+  for (const id of THEMES) {
     const scenes = new Set<string>();
     for (let seed = 0; seed < 1000; seed++) {
-      const small = generateScene(seed, 3, id);
-      const medium = generateScene(seed, 5, id);
-      const large = generateScene(seed, 7, id);
-      assert.deepEqual(small, generateScene(seed, 3, id));
+      const small = make(seed, 3, id);
+      const medium = make(seed, 5, id);
+      const large = make(seed, 7, id);
+      assert.deepEqual(small, make(seed, 3, id));
       for (const [scene, count] of [[small, 3], [medium, 5], [large, 7]] as const) {
         assert.equal(scene.changes.length, count);
         assert.equal(new Set(scene.changes).size, count);
@@ -62,11 +68,11 @@ function withProp(scene: GeneratedScene, key: Feature, id: string): GeneratedSce
 const objects = (id: GeneratedScene['theme'], key: Feature) => PROPS[id][key]?.map(prop => prop.id) ?? [undefined];
 
 test('every pair of versions of every object alters the SVG in colour and outline', () => {
-  for (const { id } of SCENES) {
+  for (const id of THEMES) {
     for (const outline of [false, true]) {
       for (const feature of Object.keys(FEATURES) as Feature[]) {
         for (const object of objects(id, feature)) {
-          const base = object ? withProp(generateScene(42, 3, id), feature, object) : generateScene(42, 3, id);
+          const base = object ? withProp(make(42, 3, id), feature, object) : make(42, 3, id);
           for (const [from, to] of versionPairs(base.features[feature].versions)) {
             const scene = changing(base, feature, from, to);
             const name = `${id}/${feature}/${object ?? ''} ${from}→${to}`;
@@ -83,11 +89,11 @@ test('every pair of versions of every object alters the SVG in colour and outlin
 });
 
 test('objects in the same slot draw differently, and each names its own change', () => {
-  for (const { id } of SCENES) {
+  for (const id of THEMES) {
     for (const feature of Object.keys(FEATURES) as Feature[]) {
       const pool = PROPS[id][feature];
       if (!pool) continue;
-      const base = generateScene(42, 3, id);
+      const base = make(42, 3, id);
       const drawings = pool.map(({ id: object }) => {
         const scene = withProp(base, feature, object);
         return render({ ...scene, variants: { ...scene.variants, [feature]: 0 } }, false);
@@ -99,10 +105,10 @@ test('objects in the same slot draw differently, and each names its own change',
 });
 
 test('answer marks appear only when requested, with one circle per difference', () => {
-  for (const { id } of SCENES) {
+  for (const id of THEMES) {
     for (let seed = 0; seed < 30; seed++) {
       for (const count of [3, 5, 7] as const) {
-        const scene = generateScene(seed, count, id);
+        const scene = make(seed, count, id);
         assert.equal((render(scene, true, false, true).match(/stroke-dasharray="7 4"/g) ?? []).length, count);
         assert.equal((render(scene, false, false, true).match(/stroke-dasharray/g) ?? []).length, 0);
         assert.equal((render(scene, true).match(/stroke-dasharray/g) ?? []).length, 0);
@@ -123,8 +129,8 @@ test('every allowed puzzle size fills its panels and keeps all answer areas in v
       const { aspect } = pictureLayout(columns, rows);
       const layout = sceneLayout(aspect);
       assert.ok(Math.abs(layout.width / layout.height - aspect) < 1e-10);
-      for (const { id } of SCENES) {
-        const scene = generateScene(42, 7, id);
+      for (const id of THEMES) {
+        const scene = make(42, 7, id);
         const layout = sceneLayout(aspect, scene);
         for (const key of Object.keys(FEATURES) as Feature[]) {
           const feature = scene.features[key];
@@ -136,6 +142,22 @@ test('every allowed puzzle size fills its panels and keeps all answer areas in v
         assert.equal(render({ ...scene, changes: [] }, false, false, false, aspect), render({ ...scene, changes: [] }, true, false, false, aspect));
         assert.equal((render(scene, true, true, true, aspect).match(/stroke-dasharray="7 4"/g) ?? []).length, 7);
       }
+    }
+  }
+});
+
+test('Christmas pictures swap the scene, whatever is chosen, and change the same places', () => {
+  for (let seed = 0; seed < 200; seed++) {
+    for (const choice of ['garden', 'castle', 'random'] as const) {
+      const usual = generateScene(seed, 7, choice);
+      const christmas = generateScene(seed, 7, choice, 'christmas');
+      assert.equal(christmas.theme, 'christmas');
+      assert.deepEqual(christmas.changes, usual.changes);
+      // Ground objects keep their places; landmarks' heights follow each scene's ground.
+      const spots = (scene: GeneratedScene) => Object.values(scene.placements).map(p => [p!.x, p!.scale, p!.flipped]);
+      assert.deepEqual(spots(christmas), spots(usual));
+      assert.equal(christmas.mirrored, usual.mirrored);
+      assert.deepEqual(christmas, make(seed, 7, 'christmas'));
     }
   }
 });
@@ -185,9 +207,9 @@ test('random layouts keep foreground footprints separate and answer circles with
   for (let columns = 6; columns <= 10; columns++) {
     for (let rows = 5; rows <= 14; rows++) {
       const { aspect } = pictureLayout(columns, rows);
-      for (const { id } of SCENES) {
+      for (const id of THEMES) {
         for (let seed = 0; seed < 100; seed++) {
-          const scene = generateScene(seed, 7, id);
+          const scene = make(seed, 7, id);
           const layout = sceneLayout(aspect, scene);
           for (const key of Object.keys(FEATURES) as Feature[]) {
             const { x, y, radius } = scene.features[key];
@@ -214,10 +236,10 @@ test('random layouts keep foreground footprints separate and answer circles with
 });
 
 test('rerolls bring out every object in every slot, with its own answer', () => {
-  for (const { id } of SCENES) {
+  for (const id of THEMES) {
     const seen = new Set<string>();
     for (let seed = 0; seed < 200; seed++) {
-      const scene = generateScene(seed, 3, id);
+      const scene = make(seed, 3, id);
       for (const [feature, object] of Object.entries(scene.props) as [Feature, string][]) {
         seen.add(`${feature}/${object}`);
         assert.deepEqual(scene.features[feature], featureSpec(id, feature, object));
@@ -232,11 +254,11 @@ test('every object’s answer circle stays inside the picture at every size', ()
   for (let columns = 6; columns <= 10; columns++) {
     for (let rows = 5; rows <= 14; rows++) {
       const { aspect } = pictureLayout(columns, rows);
-      for (const { id } of SCENES) {
+      for (const id of THEMES) {
         for (let seed = 0; seed < 20; seed++) {
           for (const [feature, pool] of Object.entries(PROPS[id]) as [Feature, { id: string }[]][]) {
             for (const { id: object } of pool) {
-              const scene = withProp(generateScene(seed, 7, id), feature, object);
+              const scene = withProp(make(seed, 7, id), feature, object);
               const layout = sceneLayout(aspect, scene);
               const { x, y, radius } = scene.features[feature];
               const part = FEATURE_PART[feature];

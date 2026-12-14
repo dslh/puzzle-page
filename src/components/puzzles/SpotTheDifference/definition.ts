@@ -12,6 +12,8 @@ export const puzzleDefinition: PuzzleDefinition<SpotTheDifferenceConfig> = {
   component: SpotTheDifference,
   configComponent: SpotTheDifferenceConfigBar,
   docs: () => import('./docs'),
+  // A snowy Christmas scene in place of the chosen one
+  seasons: ['christmas'],
   defaultConfig: { scene: 'garden', differences: 3, outline: false },
   defaultWidth: 10,
   defaultHeight: 5,

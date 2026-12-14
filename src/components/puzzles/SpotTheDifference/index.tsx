@@ -7,9 +7,9 @@ import styles from './SpotTheDifference.module.css';
 
 export type { SpotTheDifferenceConfig } from './generator';
 
-export default function SpotTheDifference({ showAnswers = false, seed, gridWidth, gridHeight, config }: PuzzleProps<SpotTheDifferenceConfig>) {
+export default function SpotTheDifference({ showAnswers = false, seed, gridWidth, gridHeight, config, season }: PuzzleProps<SpotTheDifferenceConfig>) {
   const { differences = 3, outline = false, scene: choice = 'garden' } = config ?? {};
-  const scene = useMemo(() => generateScene(seed, differences, choice), [seed, differences, choice]);
+  const scene = useMemo(() => generateScene(seed, differences, choice, season), [seed, differences, choice, season]);
   const { across, aspect } = pictureLayout(gridWidth, gridHeight);
   return (
     <div className={styles.puzzle}>

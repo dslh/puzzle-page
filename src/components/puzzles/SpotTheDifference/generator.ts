@@ -1,5 +1,6 @@
 import type { ScenePart } from './layout';
 import { SeededRandom } from '../../../utils/random';
+import type { Season } from '../../../types/puzzle';
 
 export interface SpotTheDifferenceConfig {
   scene: SceneChoice;
@@ -31,14 +32,28 @@ export const SCENES = [
   { id: 'playground', label: 'Playground' },
   { id: 'castle', label: 'Castle' },
 ] as const;
-export type SceneTheme = typeof SCENES[number]['id'];
-export type SceneChoice = SceneTheme | 'random';
+export type SceneChoice = typeof SCENES[number]['id'] | 'random';
+// The Christmas scene is not in the list: the Pictures switch picks it,
+// in place of whichever scene is chosen.
+export type SceneTheme = Exclude<SceneChoice, 'random'> | 'christmas';
 
 interface FeatureSpec { x: number; y: number; radius: number; label: string }
 // The ten slots occupy the same safe regions in each composition, but depict
 // different objects. Each scene supplies its own answer descriptions and bounds.
 export const SCENE_FEATURES: Record<SceneTheme, Record<Feature, FeatureSpec>> = {
   garden: FEATURES,
+  christmas: {
+    kite: { x: 222, y: 56, radius: 24, label: 'The presents in the sleigh' },
+    chimney: { x: 481, y: 72, radius: 30, label: 'What is coming out of the chimney' },
+    window: { x: 474, y: 210, radius: 22, label: 'The window’s shape' },
+    door: { x: 400, y: 231, radius: 16, label: 'What hangs on the door' },
+    fruit: { x: 100, y: 76, radius: 20, label: 'The top of the Christmas tree' },
+    birdhouse: { x: 236, y: 146, radius: 24, label: 'The robins on the bird table' },
+    flower: { x: 66, y: 276, radius: 20, label: 'The snowman’s hat' },
+    cat: { x: 202, y: 288, radius: 20, label: 'What is on the reindeer’s head' },
+    can: { x: 286, y: 323, radius: 28, label: 'The presents on the sledge' },
+    duck: { x: 488, y: 330, radius: 46, label: 'The ducks on the ice' },
+  },
   castle: {
     kite: { x: 314, y: 58, radius: 22, label: 'What the dragon is breathing' },
     chimney: { x: 505, y: 40, radius: 26, label: 'The flag on the tower' },
@@ -111,6 +126,7 @@ export const VERSIONS: Record<SceneTheme, Partial<Record<Feature, number>>> = {
   farmyard: { kite: 3, chimney: 3, window: 4, door: 3, fruit: 3, birdhouse: 3, flower: 3, cat: 3, can: 3, duck: 3 },
   playground: { kite: 3, chimney: 3, window: 3, fruit: 3, flower: 3, duck: 3 },
   castle: { kite: 3, chimney: 3, window: 3, door: 3, fruit: 3, birdhouse: 4, flower: 3, cat: 3, can: 3, duck: 3 },
+  christmas: { kite: 3, chimney: 3, window: 3, door: 3, fruit: 3, birdhouse: 3, flower: 3, cat: 3, can: 3, duck: 3 },
 };
 
 interface Prop extends Partial<FeatureSpec> { id: string; versions?: number }
@@ -118,6 +134,7 @@ interface Prop extends Partial<FeatureSpec> { id: string; versions?: number }
 // of its own. The first is the slot's original object, described above; the
 // others give their own answer, bounds and number of versions (two if unset).
 export const PROPS: Record<SceneTheme, Partial<Record<Feature, readonly Prop[]>>> = {
+  christmas: {},
   garden: {
     kite: [{ id: 'kite' }, { id: 'balloon', x: 244, y: 60, radius: 32, label: 'The pattern on the balloon', versions: 3 }],
     flower: [
@@ -209,7 +226,7 @@ export function featureSpec(theme: SceneTheme, key: Feature, id?: string) {
   return { ...SCENE_FEATURES[theme][key], versions: prop && prop !== pool![0] ? 2 : VERSIONS[theme][key] ?? 2, ...prop };
 }
 
-export function generateScene(seed: number, count: SpotTheDifferenceConfig['differences'], choice: SceneChoice = 'garden') {
+export function generateScene(seed: number, count: SpotTheDifferenceConfig['differences'], choice: SceneChoice = 'garden', season?: Season) {
   const random = new SeededRandom(seed);
   const features = Object.keys(FEATURES) as Feature[];
   // Independent streams keep decoration and theme stable when the count changes.
@@ -218,7 +235,10 @@ export function generateScene(seed: number, count: SpotTheDifferenceConfig['diff
   const themes = new SeededRandom(seed ^ 0x7468656d);
   const first = themes.pick(SCENES.slice(0, 5)).id;
   const added = SCENES.slice(5);
-  const theme = choice !== 'random' ? choice : themes.nextInt(SCENES.length) < added.length ? themes.pick(added).id : first;
+  const usual = choice !== 'random' ? choice : themes.nextInt(SCENES.length) < added.length ? themes.pick(added).id : first;
+  // Every stream below is drawn the same either way, so Christmas keeps the
+  // same slots changing as the usual scene.
+  const theme: SceneTheme = season === 'christmas' ? 'christmas' : usual;
   // A stable shuffled list means increasing the count keeps existing answers.
   const order = random.shuffle(features);
   // Which object stands in each slot that has a choice.

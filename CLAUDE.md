@@ -201,8 +201,10 @@ otherwise: change only the pictures, so the switch never moves anything.
 sidebar's list. So far: Maze (`CHRISTMAS_THEMES` for a random pair),
 Which Doesn't Belong? (every other row is `CHRISTMAS`, its items taken out
 of their usual groups meanwhile, never the odd one out), Odd One Out (a
-Christmas theme where it has enough pictures) and Collect the Stars
-(presents for stars).
+Christmas theme where it has enough pictures), Collect the Stars
+(presents for stars) and Spot the Difference (a snowy `christmas` scene in
+place of whichever is chosen, on the same ten slots, so the same places
+change; it isn't in the Scene dropdown).
 
 ## Adding a New Puzzle
 
